@@ -1,0 +1,26 @@
+#!/bin/bash
+
+# Si no se pasa un email, pide al usuario que lo ingrese
+if [ -z "$1" ]; then
+    read -p "Introduce tu email: " EMAIL
+else
+    EMAIL=$1
+fi
+
+# Genera la clave SSH (si no existe)
+if [ ! -f ~/.ssh/id_rsa ]; then
+    ssh-keygen -t rsa -b 4096 -C "$EMAIL" -N "" -f ~/.ssh/id_rsa
+    echo "Clave SSH generada."
+else
+    echo "La clave SSH ya existe, omitiendo generación."
+fi
+
+# Muestra la clave pública
+echo "Tu clave pública es:"
+cat ~/.ssh/id_rsa.pub
+
+# Instrucciones para GitHub (en verde)
+echo -e "\e[32mRecuerda: ahora ve a GitHub, entra a 'Settings' -> 'SSH and GPG keys' y agrega una nueva clave. Copia la clave pública que se mostró aquí.\e[0m"
+
+# Prueba la conexión
+#ssh -T git@github.com
